@@ -478,5 +478,6 @@ p { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .fc-n { font-size: 11px; line-height: 19px; color: var(--text-primary); }
 .feed-card .save-btn .ic-line { width: 20px; height: 20px; }
 /* 브리핑: 오늘의 질문·상황 정리 제목 파란색 */
-.today-q .t16b { font-size: 15px; line-height: 23px; color: var(--brand); }
+.today-q .t16b { font-size: 15px; line-height: 23px; color: var(--text-primary); }
 .fact .h { color: var(--brand); font-weight: 600; }
+.today-q { background: #eef5ff; }
