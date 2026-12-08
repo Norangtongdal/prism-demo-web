@@ -156,9 +156,11 @@ function tabs(active) {
 function issueHeader() {
   const I = cur().issue;
   return h("div", { class: "issue-header" },
-    h("div", { class: "ih-top" }, p("t14m c-brand", I.category), saveBtn(S.cur, "sm")),
+    p("t14m c-brand", I.category),
     p("t18b", I.title),
-    h("button", { class: "sources-btn", onclick: openSources }, p("t12 c-sec", `출처 ${I.related.length}`), img("chevron-right-sm.svg")));
+    h("div", { class: "ih-row" },
+      h("button", { class: "sources-btn", onclick: openSources }, p("t12 c-sec", `출처 ${I.related.length}`), img("chevron-right-sm.svg")),
+      saveBtn(S.cur, "sm")));
 }
 function relatedCard(r) {
   return h("a", { class: "related-card" + (r.primary ? " primary" : ""), href: r.url, target: "_blank", rel: "noopener noreferrer", onclick: () => logEvent("briefing", "related", r.title) },

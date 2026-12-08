@@ -481,3 +481,4 @@ p { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .today-q .t16b { font-size: 15px; line-height: 23px; color: var(--text-primary); }
 .fact .h { color: var(--brand); font-weight: 600; }
 .today-q { background: #eef5ff; }
+.ih-row { display: flex; align-items: center; justify-content: space-between; }
