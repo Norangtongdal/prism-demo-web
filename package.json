@@ -1,0 +1,1 @@
+{ "name": "prism-demo", "private": true, "type": "module", "devDependencies": { "wrangler": "^4" } }
