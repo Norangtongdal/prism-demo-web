@@ -483,6 +483,6 @@ p { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .today-q { background: #eef5ff; }
 .ih-row { display: flex; align-items: center; justify-content: space-between; }
 /* 시트 아래 여백: 둥근 화면 모서리에 글이 붙지 않게 */
-.sheet-body { padding-bottom: calc(36px + var(--safe-b)); }
+.sheet-body { padding-bottom: calc(20px + var(--safe-b)); }
 .sheet-body.has-foot { padding-bottom: 16px; }
-.sheet-foot { padding-bottom: calc(24px + var(--safe-b)); }
+.sheet-foot { padding-bottom: calc(20px + var(--safe-b)); }
