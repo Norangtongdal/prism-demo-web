@@ -10,7 +10,7 @@ export async function askJSON({ model, system, user, maxTokens = 4000 }) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error("ANTHROPIC_API_KEY 환경 변수가 필요해요.");
   let lastErr;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < (Number(process.env.PRISM_ATTEMPTS) || 3); attempt++) {
     try {
       const r = await fetch(API, {
         method: "POST",
@@ -20,6 +20,7 @@ export async function askJSON({ model, system, user, maxTokens = 4000 }) {
       const d = await r.json();
       if (!r.ok) throw new Error(`${model} ${r.status} ${d.error?.message || ""}`);
       const text = (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+      if (d.stop_reason === "max_tokens" && process.env.PRISM_DEBUG) (await import("node:fs")).writeFileSync(process.env.PRISM_DEBUG, text);
       if (d.stop_reason === "max_tokens") throw new Error(`${model}: 답이 max_tokens(${maxTokens})에서 잘렸어요`);
       const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
       return { json, model, usage: d.usage };

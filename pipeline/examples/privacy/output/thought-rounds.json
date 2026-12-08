@@ -1,0 +1,35 @@
+[
+  {
+    "round": 1,
+    "model": "(저장된 결과)",
+    "ruleWarnings": 0,
+    "balanceScore": 4,
+    "balanceIssues": 9,
+    "personaFit": 10,
+    "personaForced": 6,
+    "personaNone": 0,
+    "cells": 16
+  },
+  {
+    "round": 2,
+    "model": "claude-sonnet-5-5",
+    "ruleWarnings": 0,
+    "balanceScore": 4,
+    "balanceIssues": 10,
+    "personaFit": 10,
+    "personaForced": 6,
+    "personaNone": 0,
+    "cells": 16
+  },
+  {
+    "round": 3,
+    "model": "claude-sonnet-5-5",
+    "ruleWarnings": 0,
+    "balanceScore": 4,
+    "balanceIssues": 10,
+    "personaFit": 11,
+    "personaForced": 5,
+    "personaNone": 0,
+    "cells": 16
+  }
+]
