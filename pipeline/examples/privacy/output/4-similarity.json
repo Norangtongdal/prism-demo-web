@@ -1,0 +1,71 @@
+{
+  "pass": true,
+  "limits": {
+    "sameChars": 30,
+    "ngram": 5,
+    "overlap": 0.65
+  },
+  "flagged": [],
+  "docOverlap": [
+    {
+      "source": 1,
+      "overlap": 0
+    },
+    {
+      "source": 2,
+      "overlap": 0.002
+    },
+    {
+      "source": 3,
+      "overlap": 0.007
+    },
+    {
+      "source": 4,
+      "overlap": 0.005
+    },
+    {
+      "source": 5,
+      "overlap": 0.007
+    },
+    {
+      "source": 6,
+      "overlap": 0.002
+    },
+    {
+      "source": 7,
+      "overlap": 0.002
+    },
+    {
+      "source": 8,
+      "overlap": 0
+    },
+    {
+      "source": 9,
+      "overlap": 0
+    },
+    {
+      "source": 10,
+      "overlap": 0
+    },
+    {
+      "source": 11,
+      "overlap": 0
+    },
+    {
+      "source": 12,
+      "overlap": 0.005
+    },
+    {
+      "source": 13,
+      "overlap": 0.012
+    },
+    {
+      "source": 14,
+      "overlap": 0
+    }
+  ],
+  "worst": {
+    "source": 13,
+    "overlap": 0.012
+  }
+}

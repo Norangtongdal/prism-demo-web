@@ -1,0 +1,15 @@
+[
+  {
+    "round": 1,
+    "writeModel": "claude-sonnet-5-5",
+    "similarityPass": true,
+    "worstOverlap": {
+      "source": 13,
+      "overlap": 0.012
+    },
+    "flagged": 0,
+    "ruleWarnings": 0,
+    "aiScore": 4,
+    "aiIssues": 5
+  }
+]

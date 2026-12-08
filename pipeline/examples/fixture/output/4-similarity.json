@@ -1,0 +1,27 @@
+{
+  "pass": false,
+  "limits": {
+    "sameChars": 30,
+    "ngram": 5,
+    "overlap": 0.65
+  },
+  "flagged": [
+    {
+      "where": "summary[0].body",
+      "text": "올해 대학과 각급학교에서 접수된 개인정보 유출 신고가 지난해보다 크게 늘어난 것으로 나타났다.",
+      "source": 1,
+      "reason": "원문과 40자가 똑같이 이어져요",
+      "same": "올해대학과각급학교에서접수된개인정보유출신고가지난해보다크게늘어난것으로나타났다"
+    }
+  ],
+  "docOverlap": [
+    {
+      "source": 1,
+      "overlap": 0.129
+    }
+  ],
+  "worst": {
+    "source": 1,
+    "overlap": 0.129
+  }
+}
