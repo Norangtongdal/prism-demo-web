@@ -192,7 +192,8 @@ async function route(req, env, ctx, url) {
       ? url.searchParams.get("ids").split(",").map(Number)
       : (res.groups.find((g) => g.id === url.searchParams.get("group")) || { commentIds: [] }).commentIds;
     if (!ids.length) return json({ comments: [] });
-    const rows = await env.DB.prepare(`SELECT id, nickname, body, created_at, edited_at FROM comments WHERE id IN (${ids.map(() => "?").join(",")}) AND deleted_at IS NULL AND hidden = 0 ORDER BY created_at DESC`).bind(...ids).all();
+    // D1 binds at most 100 params per query, so pass the ids as one JSON array
+    const rows = await env.DB.prepare("SELECT id, nickname, body, created_at, edited_at FROM comments WHERE id IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL AND hidden = 0 ORDER BY created_at DESC").bind(JSON.stringify(ids)).all();
     return json({ comments: rows.results.map(pub) });
   }
 
