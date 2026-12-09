@@ -53,10 +53,10 @@ export function reviewToMarkdown(review, sources) {
   const out = [`# 리뷰 페이퍼 · ${review.topic || ""}`, "", "> 문장마다 출처 번호 [n]. 원문 문장을 옮기지 않고 사실만 다시 씀. 다음 단계는 이 리포트만 보고 새 글을 씀.", ""];
   const sec = (t, arr) => { if (arr?.length) out.push(`## ${t}`, ...arr.map(line), ""); };
   sec("무엇이 일어났나", S.what); sec("왜 일어났나", S.why); sec("어떻게 대응하나", S.response);
-  if (review.positions?.length) { out.push("## 입장별로 무엇을 말하나"); for (const p of review.positions) out.push(`- **${p.actor}**`, ...p.claims.map((x) => `  - ${x.text} ${c(x.cites)}`)); out.push(""); }
+  if (review.positions?.length) { out.push("## 입장별로 무엇을 말하나"); for (const p of review.positions) if ((p.claims || []).length) out.push(`- **${p.actor}**`, ...p.claims.map((x) => `  - ${x.text} ${c(x.cites)}`)); out.push(""); }
   sec("아직 모르는 것", S.unknown);
-  if (review.conflicts?.length) { out.push("## 출처끼리 다른 것"); for (const x of review.conflicts) out.push(`- ${x.topic}: ${x.values.map((v) => `${v.value} ${c(v.cites)}`).join(" / ")}`); out.push(""); }
-  if (review.debates?.length) { out.push("## 의견이 갈리는 지점"); for (const d of review.debates) out.push(`- ${d.question} → ${d.sides.map((s) => `${s.label} ${c(s.cites)}`).join(" / ")}`); out.push(""); }
+  if (review.conflicts?.length) { out.push("## 출처끼리 다른 것"); for (const x of review.conflicts) if ((x.values || []).length) out.push(`- ${x.topic}: ${x.values.map((v) => `${v.value} ${c(v.cites)}`).join(" / ")}`); out.push(""); }
+  if (review.debates?.length) { out.push("## 의견이 갈리는 지점"); for (const d of review.debates) if ((d.sides || []).length) out.push(`- ${d.question} → ${d.sides.map((s) => `${s.label} ${c(s.cites)}`).join(" / ")}`); out.push(""); }
   out.push("## 출처", ...sources.map((s) => `${s.id}. ${s.meta.publisher}, 「${s.meta.title}」, ${s.meta.date}. ${s.meta.url || ""}`));
   return out.join("\n");
 }
