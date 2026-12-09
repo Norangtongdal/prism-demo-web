@@ -193,7 +193,7 @@ function sheet({ title, icon, onClose, body, tight, key, noDim, cls, skey }) {
 }
 function chip(label, selected, onclick, extra = {}) {
   return h("button", { class: "chip" + (selected ? " sel" : "") + (extra.dashed ? " dashed" : ""), onclick, "aria-pressed": selected ? "true" : "false" },
-    selected ? img("check-brand.svg") : extra.dashed ? img("plus-brand.svg") : null, label);
+    selected && !extra.noCheck ? img("check-brand.svg") : extra.dashed ? img("plus-brand.svg") : null, label);
 }
 function coach(key, text, style, pointer = "down") {
   if (S.tips[key]) return null;
@@ -464,7 +464,8 @@ function briefing() {
   const ch = I.impact.chips[s.brChip] || I.impact.chips[0];
   if (UI.counts[S.cur] == null) refreshComments();
   const chipsEl = h("div", { class: "chips" }, I.impact.chips.map((c, i) =>
-    chip(c.label, i === s.brChip, () => { s.brChip = i; save(); logEvent("briefing", "chip", c.label); render(); })));
+    // 하나만 고르는 칩이라 체크 아이콘 없이 색으로만 표시 (아이콘이 붙으면 칩이 넓어져 줄 배치가 바뀜)
+    chip(c.label, i === s.brChip, () => { s.brChip = i; save(); logEvent("briefing", "chip", c.label); render(); }, { noCheck: true })));
   const card = h("div", { class: "impact-card" },
     h("div", { style: "display:flex;flex-direction:column;gap:4px" }, p("t15m", I.impact.title), p("t12 c-sec", I.impact.guide)),
     chipsEl,

@@ -424,17 +424,20 @@ async function maybeRebuild(env, article, { force = false } = {}) {
 }
 
 // ── Claude 호출 ──
-async function claude(env, models, { system, user, maxTokens }) {
+// noThinking: 짧은 글(댓글 초안)은 생각 단계를 끔. 켜 두면 생각에 토큰을 다 써서 문장이 중간에 잘릴 수 있음
+async function claude(env, models, { system, user, maxTokens, noThinking = false }) {
   let lastErr;
   for (const model of models) {
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }], ...(noThinking ? { thinking: { type: "disabled" } } : {}) }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(`${model} ${r.status} ${d.error?.message || ""}`);
+      // 답이 끝까지 안 나오고 잘렸으면 실패로 보고 다음 모델(그다음엔 예비 문장틀)로 넘어감
+      if (d.stop_reason === "max_tokens") throw new Error(`${model} max_tokens`);
       const text = (d.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").trim();
       if (!text) throw new Error(`${model} empty`);
       return { text, model };
@@ -461,7 +464,7 @@ async function aiDraft(env, art, a, form) {
     `이 양식의 예시 (같은 이슈, 다른 답): ${art.draftExamples[String(form)]}`,
   ].join("\n");
   const user = `이슈: ${art.issue.title}\n오늘의 질문: ${art.issue.question.replace(/\n/g, " ")}\n\n사용자의 답:\n${lines}\n\n위 답만으로 「${F.name}」 양식의 정리 초안을 써 줘.`;
-  const { text } = await claude(env, DRAFT_MODELS, { system, user, maxTokens: 400 });
+  const { text } = await claude(env, DRAFT_MODELS, { system, user, maxTokens: 1000, noThinking: true });
   return text.replace(/^["“'「]|["”'」]$/g, "").trim();
 }
 
@@ -488,7 +491,7 @@ async function aiCluster(env, art, list, prev) {
   const prevText = prev ? `\n\n이전 결과 (참고):\n${JSON.stringify({ groups: prev.groups.map((g) => ({ id: g.id, name: g.name, commentIds: g.commentIds })), intersections: (prev.intersections || []).map((x) => ({ a: x.a, b: x.b, title: x.title })) })}` : "";
   const hint = art.mapHint ? `\n팀이 예상한 입장 축 (참고용. 댓글이 다르게 나뉘면 댓글을 따른다): ${art.mapHint.join(" / ")}` : "";
   const user = `이슈: ${art.issue.title}\n오늘의 질문: ${art.issue.question.replace(/\n/g, " ")}${hint}\n\n댓글 ${list.length}개:\n${list.map((c) => `[${c.id}] ${c.body.replace(/\n/g, " ")}`).join("\n")}${prevText}`;
-  const { text, model } = await claude(env, MAP_MODELS, { system, user, maxTokens: 4000 });
+  const { text, model } = await claude(env, MAP_MODELS, { system, user, maxTokens: 16000 });
   const raw = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
   return { result: validateMap(raw, list), model };
 }
