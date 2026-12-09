@@ -407,9 +407,9 @@ async function maybeRebuild(env, article, { force = false } = {}) {
   const sig = await signatureOf(list);
   const done = await env.DB.prepare("SELECT signature, result FROM map_runs WHERE article = ? AND status = 'done' ORDER BY id DESC LIMIT 1").bind(article).first();
   if (!force && done && done.signature === sig) return;
-  const running = await env.DB.prepare("SELECT id FROM map_runs WHERE article = ? AND status = 'running' AND created_at > datetime('now', ?) LIMIT 1").bind(article, `-${RUN_STALE_SEC} seconds`).first();
-  if (running) return;
-  const ins = await env.DB.prepare("INSERT INTO map_runs (article, signature, status, comment_ids) VALUES (?, ?, 'running', ?) RETURNING id").bind(article, sig, JSON.stringify(list.map((c) => c.id))).first();
+  // Conditional insert: comment POST and map GET can fire maybeRebuild at once, so only one caller may start a run
+  const ins = await env.DB.prepare("INSERT INTO map_runs (article, signature, status, comment_ids) SELECT ?, ?, 'running', ? WHERE NOT EXISTS (SELECT 1 FROM map_runs WHERE article = ? AND status = 'running' AND created_at > datetime('now', ?)) RETURNING id").bind(article, sig, JSON.stringify(list.map((c) => c.id)), article, `-${RUN_STALE_SEC} seconds`).first();
+  if (!ins) return;
   try {
     const prev = done && !force ? JSON.parse(done.result) : null;
     const { result, model } = await aiCluster(env, ARTICLES[article], list, prev);
