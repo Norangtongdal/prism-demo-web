@@ -62,7 +62,11 @@ async function api(path, data, { timeout = 15000 } = {}) {
     });
     let d = {};
     try { d = await r.json(); } catch {}
-    if (!r.ok) throw Object.assign(new Error(d.error || "잠시 후 다시 시도해 주세요."), { status: r.status, data: d });
+    if (!r.ok) {
+      // A 401 means the server lost this session (e.g. the demo was reset); start over from the splash screen
+      if (r.status === 401) resetSession();
+      throw Object.assign(new Error(d.error || "잠시 후 다시 시도해 주세요."), { status: r.status, data: d });
+    }
     return d;
   } finally {
     clearTimeout(t);
@@ -96,6 +100,8 @@ let S = (() => {
   try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return blank(); }
 })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// The server no longer knows this uid (demo reset), so drop local state and show the splash screen
+function resetSession() { S = blank(); UI.sheet = null; UI.nextCard = false; UI.toast = null; UI.sendError = ""; UI.thError = ""; save(); render(); }
 const cur = () => ART[S.cur] || C.articles[0];
 const st = (id = S.cur) => (S.arts[id] ||= blankArt());
 const STEP_NO = { briefing: 1, thought: 2, comment: 3, map: 4 };
